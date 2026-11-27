@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>{{ profile.name }}</h2>
+  <p><strong>{{ profile.title }}</strong></p>
+  <p>{{ profile.tagline }}</p>
+  <p>{{ profile.about }}</p>
+  <p>
+    {{ profile.location }} &middot;
+    <a href="mailto:{{ profile.email }}">{{ profile.email }}</a> &middot;
+    {{ profile.phone }}<br>
+    <a href="{{ profile.github }}">GitHub</a> &middot;
+    <a href="{{ profile.linkedin }}">LinkedIn</a> &middot;
+    <a class="btn small" href="{{ url_for('resume') }}">View resume</a>
+  </p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="label">Skills</div><div class="value">{{ stats.skills }}</div></div>
+  <div class="stat"><div class="label">Projects</div><div class="value">{{ stats.projects }}</div></div>
+  <div class="stat"><div class="label">Experience</div><div class="value">{{ stats.experience }}</div></div>
+  <div class="stat"><div class="label">Messages</div><div class="value">{{ stats.messages }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Skills</h2>
+  {% if skills %}
+  <table>
+    <thead><tr><th>Skill</th><th>Category</th><th>Level</th></tr></thead>
+    <tbody>
+      {% for s in skills %}
+      <tr><td><strong>{{ s.name }}</strong></td><td>{{ s.category }}</td>
+      <td><span class="badge {{ 'green' if s.level in ('Advanced', 'Expert') else 'indigo' if s.level == 'Intermediate' else 'gray' }}">{{ s.level }}</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No skills listed yet.</p>
+  {% endif %}
+  <h3>Add a skill</h3>
+  <form method="post" action="{{ url_for('add_skill') }}">
+    <div class="form-row">
+      <div class="field"><label for="skill-name">Skill</label><input type="text" id="skill-name" name="name" required></div>
+      <div class="field"><label for="skill-category">Category</label><input type="text" id="skill-category" name="category" placeholder="e.g. Languages" required></div>
+      <div class="field"><label for="skill-level">Level</label>
+        <select id="skill-level" name="level">
+          {% for l in levels %}<option value="{{ l }}">{{ l }}</option>{% endfor %}
+        </select></div>
+    </div>
+    <button class="btn" type="submit">Add skill</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Projects</h2>
+  {% if projects %}
+  {% for p in projects %}
+  <h3>{{ p.title }} ({{ p.year }})</h3>
+  <p>{{ p.description }}</p>
+  <p><span class="badge indigo">{{ p.tech }}</span>
+  {% if p.link %}<a href="{{ p.link }}">View project</a>{% endif %}</p>
+  {% endfor %}
+  {% else %}
+  <p class="empty">No projects listed yet.</p>
+  {% endif %}
+  <h3>Add a project</h3>
+  <form method="post" action="{{ url_for('add_project') }}">
+    <div class="form-row">
+      <div class="field"><label for="proj-title">Title</label><input type="text" id="proj-title" name="title" required></div>
+      <div class="field"><label for="proj-tech">Technologies</label><input type="text" id="proj-tech" name="tech" placeholder="e.g. Flask, PostgreSQL"></div>
+      <div class="field"><label for="proj-year">Year</label><input type="number" id="proj-year" name="year" min="1990" max="2100"></div>
+      <div class="field"><label for="proj-link">Link</label><input type="url" id="proj-link" name="link" placeholder="https://example.com"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="proj-desc">Description</label><textarea id="proj-desc" name="description" rows="2" required></textarea></div>
+    </div>
+    <button class="btn" type="submit">Add project</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Experience</h2>
+  {% if experience %}
+  {% for e in experience %}
+  <h3>{{ e.role }} — {{ e.company }}</h3>
+  <p><span class="help">{{ e.period }}</span></p>
+  <p>{{ e.description }}</p>
+  {% endfor %}
+  {% else %}
+  <p class="empty">No experience listed yet.</p>
+  {% endif %}
+  <h3>Add experience</h3>
+  <form method="post" action="{{ url_for('add_experience') }}">
+    <div class="form-row">
+      <div class="field"><label for="exp-role">Role</label><input type="text" id="exp-role" name="role" required></div>
+      <div class="field"><label for="exp-company">Company</label><input type="text" id="exp-company" name="company" required></div>
+      <div class="field"><label for="exp-period">Period</label><input type="text" id="exp-period" name="period" placeholder="e.g. Jul 2026 – Aug 2026" required></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="exp-desc">Description</label><textarea id="exp-desc" name="description" rows="2"></textarea></div>
+    </div>
+    <button class="btn" type="submit">Add experience</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Education</h2>
+  {% if education %}
+  {% for e in education %}
+  <h3>{{ e.degree }} — {{ e.school }}</h3>
+  <p><span class="help">{{ e.period }}</span></p>
+  <p>{{ e.description }}</p>
+  {% endfor %}
+  {% else %}
+  <p class="empty">No education listed yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Contact</h2>
+  <form method="post" action="{{ url_for('contact') }}">
+    <div class="form-row">
+      <div class="field"><label for="name">Your name</label><input type="text" id="name" name="name" required></div>
+      <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="message">Message</label><textarea id="message" name="message" rows="3" required></textarea></div>
+    </div>
+    <button class="btn" type="submit">Send message</button>
+  </form>
+  {% if messages %}
+  <h3>Messages received ({{ messages|length }})</h3>
+  <ul>
+    {% for m in messages %}
+    <li><strong>{{ m.name }}</strong> ({{ m.email }}, {{ m.created }}): {{ m.message }}
+      <form class="inline" method="post" action="{{ url_for('delete_message', message_id=m.id) }}">
+        <button class="btn small danger" type="submit" data-confirm="Delete this message?">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}

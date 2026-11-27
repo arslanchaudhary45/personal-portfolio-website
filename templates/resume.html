@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>Resume — {{ profile.name }}</h2>
+  <p>{{ profile.title }} &middot; {{ profile.location }} &middot;
+  <a href="mailto:{{ profile.email }}">{{ profile.email }}</a> &middot; {{ profile.phone }}</p>
+  <p><a class="btn secondary" href="{{ url_for('index') }}">Back to portfolio</a></p>
+  <pre style="white-space: pre-wrap; font-family: inherit;">{{ resume_text }}</pre>
+</div>
+{% endblock %}
